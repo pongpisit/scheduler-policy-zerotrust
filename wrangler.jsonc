@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "scheduler-policy-zerotrust",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  // Optional: attach a custom domain after deployment
+  // "routes": [
+  //   { "pattern": "zt-policy-scheduler.example.com", "custom_domain": true }
+  // ],
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      // Wrangler and Deploy to Cloudflare can provision this binding automatically.
+      "binding": "SCHEDULE_KV"
+    }
+  ],
+  "vars": {
+    "APPLY_CHANGES": "false",
+    "CUSTOMER_NAME": ""
+  }
+  // Required secrets (configure with `npx wrangler secret put <NAME>`):
+  // - CLOUDFLARE_ACCOUNT_ID   : Your Cloudflare Account ID
+  // - CLOUDFLARE_API_TOKEN    : API Token with Zero Trust Write & Access: Apps and Policies Write
+  // - OPERATOR_TOKEN          : Bearer token protecting all /api/* routes (fail-closed)
+  //
+  // Optional secrets:
+  // - ACCESS_DENY_POLICY_ID   : UUID of an existing reusable Access Deny policy (Access scheduling is disabled if omitted)
+}

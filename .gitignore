@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Wrangler & local state
+.wrangler/
+.dev.vars*
+wrangler.local.jsonc
+worker-configuration.d.ts
+.env
+.env.*
+!.dev.vars.example
+
+# Build & test artifacts
+dist/
+coverage/
+*.bak
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

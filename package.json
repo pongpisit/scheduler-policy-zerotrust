@@ -1,0 +1,32 @@
+{
+  "name": "scheduler-policy-zerotrust",
+  "version": "2.1.0",
+  "description": "Cloudflare Worker for time-based scheduling of Cloudflare Zero Trust Gateway (SWG) and Access policies",
+  "private": true,
+  "type": "module",
+  "cloudflare": {
+    "bindings": {
+      "CUSTOMER_NAME": { "description": "Organization name shown in the dashboard title after sign-in. Leave blank for the default title." },
+      "APPLY_CHANGES": { "description": "Keep `false` during setup. The Worker reports proposed policy changes but does not apply them." },
+      "SCHEDULE_KV": { "description": "Stores schedules, settings, and the latest run result. Let Cloudflare create a namespace." },
+      "CLOUDFLARE_ACCOUNT_ID": { "description": "The 32-character ID of the Cloudflare account whose policies you want to schedule." },
+      "CLOUDFLARE_API_TOKEN": { "description": "Use an account-scoped API token with Zero Trust Read for preview. See the README for Edit and optional Access permissions." },
+      "OPERATOR_TOKEN": { "description": "Generate a separate strong random string, e.g. `openssl rand -hex 32`. Use it to sign in to the dashboard." }
+    }
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.11.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.0",
+    "wrangler": "4.171.0"
+  }
+}

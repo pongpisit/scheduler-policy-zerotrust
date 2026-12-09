@@ -1,0 +1,15 @@
+# Copy this file to .dev.vars for local development (`npm run dev`).
+# Never commit .dev.vars to version control.
+
+# Required: Cloudflare account ID (32-character hex string)
+CLOUDFLARE_ACCOUNT_ID="your-cloudflare-account-id"
+
+# Required: Cloudflare API token with Zero Trust Read/Write and Access: Apps and Policies Read/Write
+CLOUDFLARE_API_TOKEN="your-cloudflare-api-token"
+
+# Required: Strong random secret protecting all /api/* endpoints (fail-closed)
+OPERATOR_TOKEN="replace-with-a-strong-random-token"
+
+# Optional: Existing reusable Access "Deny All" policy UUID.
+# If omitted, Access scheduling is disabled. Use a dedicated reusable Block policy with Include Everyone.
+# ACCESS_DENY_POLICY_ID="00000000-0000-0000-0000-000000000000"
