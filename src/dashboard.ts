@@ -2463,7 +2463,8 @@ export const dashboardJs = `(() => {
       updateClockReadout();
       if (!appState) return;
       const currentMinute = Math.floor(Date.now() / 60000);
-      if (lastMinute !== -1 && currentMinute !== lastMinute) {
+      const reviewingRow = els.policyList.contains(document.activeElement) || els.orphanedList.contains(document.activeElement);
+      if (currentMinute !== lastMinute && !reviewingRow && !request && !els.dialog.open) {
         renderPolicies();
         if (els.dialog.open) updateEditorPreview();
       }
@@ -2986,10 +2987,9 @@ export const dashboardJs = `(() => {
   function closeScheduleEditor() {
     editingPolicyId = null;
     if (els.dialog.open) els.dialog.close();
-    if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
-      returnFocusEl.focus();
-      returnFocusEl = null;
-    }
+    if (returnFocusEl?.isConnected) returnFocusEl.focus();
+    else els.searchInput.focus();
+    returnFocusEl = null;
   }
 
   async function loadState(isInitial) {
@@ -3034,6 +3034,7 @@ export const dashboardJs = `(() => {
 
   els.authForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (request) return;
     clearAuthError();
     const candidate = els.tokenInput.value.trim();
     if (!candidate) {
@@ -3052,6 +3053,7 @@ export const dashboardJs = `(() => {
     try {
       await loadState(true);
     } catch (err) {
+      if (err.name === 'AbortError') return;
       operatorToken = null;
       showAuthError(err.message || 'Could not authenticate with the scheduler API.');
       els.tokenInput.focus();
@@ -3062,6 +3064,10 @@ export const dashboardJs = `(() => {
   });
 
   els.refreshBtn.addEventListener('click', async () => {
+    if (request) {
+      showToast('Wait for the current request to finish, then try again.', true);
+      return;
+    }
     try {
       await loadState(false);
     } catch (err) {
@@ -3160,15 +3166,14 @@ export const dashboardJs = `(() => {
     renderPolicies();
   });
 
-  els.dialogCloseBtn.addEventListener('click', closeScheduleEditor);
-  els.dialogCancelBtn.addEventListener('click', closeScheduleEditor);
-  els.dialog.addEventListener('cancel', () => {
-    editingPolicyId = null;
-    if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
-      const target = returnFocusEl;
-      returnFocusEl = null;
-      setTimeout(() => target.focus(), 0);
-    }
+  const cancelEditor = () => {
+    if (!els.dialogSaveBtn.disabled) closeScheduleEditor();
+  };
+  els.dialogCloseBtn.addEventListener('click', cancelEditor);
+  els.dialogCancelBtn.addEventListener('click', cancelEditor);
+  els.dialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    cancelEditor();
   });
 
   els.scheduleForm.addEventListener('change', () => {
@@ -3202,6 +3207,10 @@ export const dashboardJs = `(() => {
   els.scheduleForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!appState || !editingPolicyId) return;
+    if (request) {
+      showEditorError('Wait for the current request to finish, then try again.');
+      return;
+    }
     clearEditorError();
 
     const draft = buildDraftScheduleFromForm();
